@@ -1,0 +1,8 @@
+# macOS
+.DS_Store
+
+# Plugin runtime data: personal writing log and settings, never ship it
+data.json
+
+# Throwaway vaults used to test install.sh
+.test vault/
