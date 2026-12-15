@@ -629,25 +629,32 @@ module.exports = class WritingForest extends Plugin {
       this.registerEvent(this.app.workspace.on('css-change', () => this.refreshAll()));
       // A note holding the forest that opens in Live Preview should show the forest, not its source.
       this.registerEvent(this.app.workspace.on('file-open', () => window.setTimeout(() => this.revealForests(false), 50)));
-      // Notes opened before this plugin loaded (e.g. by the Homepage plugin at startup) still show the raw block.
-      this.revealForests(true);
+      // Notes opened before this plugin loaded (e.g. by the Homepage plugin at startup) may still show the raw block.
+      // Wait a moment so plugins that swap tabs at startup (Homepage) finish first; never fight them over a tab.
+      this.timers = [window.setTimeout(() => this.revealForests(true), 800)];
     });
   }
 
-  async revealForests(rebuild) {
+  onunload() {
+    (this.timers || []).forEach(clearTimeout);
+  }
+
+  // Gentle by design: only re-render content or move the cursor. Never rebuild or replace a tab.
+  async revealForests(redraw) {
     for (const leaf of this.app.workspace.getLeavesOfType('markdown')) {
       const view = leaf.view;
       const file = view && view.file;
-      if (!file) continue;
+      if (!file || !view.containerEl.isConnected) continue;
       const text = await this.app.vault.cachedRead(file);
       if (!text.includes('```writing-forest')) continue;
+      // the tab may have been closed or switched to another note while we were reading
+      if (leaf.view !== view || view.file !== file || !view.containerEl.isConnected) continue;
       if (view.getMode() === 'preview') {
-        if (rebuild && !view.containerEl.querySelector('.wf')) view.previewMode.rerender(true);
+        if (redraw && !view.containerEl.querySelector('.wf')) view.previewMode.rerender(true);
         continue;
       }
-      if (rebuild && !view.containerEl.querySelector('.wf') && typeof leaf.rebuildView === 'function') await leaf.rebuildView();
-      // Park the cursor after the block so Live Preview renders it instead of showing the source.
-      const editor = leaf.view.editor;
+      // Live Preview: park the cursor after the block so it renders instead of showing the source.
+      const editor = view.editor;
       if (editor) {
         const last = editor.lastLine();
         editor.setCursor({ line: last, ch: editor.getLine(last).length });
