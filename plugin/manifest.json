@@ -1,0 +1,10 @@
+{
+  "id": "writing-forest",
+  "name": "Writing Forest",
+  "version": "1.0.0",
+  "minAppVersion": "1.4.0",
+  "description": "Grow a forest from your notes: one tree per note, above a year of writing activity.",
+  "author": "Kevin Hong",
+  "authorUrl": "",
+  "isDesktopOnly": false
+}
