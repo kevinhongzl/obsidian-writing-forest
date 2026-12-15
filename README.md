@@ -13,7 +13,9 @@
 
 ## 快速安裝
 
-在 macOS 或 Linux 的終端機，進到這個資料夾執行：
+### macOS / Linux
+
+在終端機進到這個資料夾執行：
 
 ```bash
 ./install.sh
@@ -41,7 +43,21 @@
 
 > 腳本只會複製檔案，不會碰你的寫作紀錄和設定（`data.json`）。之後有新版本，再跑一次就是升級。已經存在的 `Home.md` 也不會被覆蓋。
 >
-> 如果出現 `permission denied`，先執行 `chmod +x install.sh`。Windows 使用者請照下面的手動安裝步驟。
+> 如果出現 `permission denied`，先執行 `chmod +x install.sh`。
+
+### Windows
+
+在檔案總管裡，對 `install.ps1` 按右鍵，選「**用 PowerShell 執行**」。問題和流程跟上面完全一樣；問路徑時，可以直接貼上 `C:\Users\...` 這種路徑，或把 vault 資料夾從檔案總管拖進視窗。
+
+也可以在 PowerShell 裡執行，並直接帶入路徑：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File install.ps1 "C:\Users\你的名字\Documents\MyVault"
+```
+
+裝好之後回到 Obsidian，步驟同上，重新載入的快捷鍵是 `Ctrl+R`。
+
+> 如果 Windows 擋下腳本、說「無法載入，因為這個系統上已停用指令碼執行」，請用上面那行 `-ExecutionPolicy Bypass` 的指令執行。它只對這一次執行生效，不會改動你電腦的設定。
 
 ---
 
